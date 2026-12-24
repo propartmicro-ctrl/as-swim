@@ -1225,7 +1225,7 @@ function render(){const lv=lvOf(totXP());$('ring').innerHTML=ring(lv,30);$('lvT'
  $('main').innerHTML=ask?vAsk():VIEW==='plan'?vPlan():VIEW==='lib'?vLib():VIEW==='prog'?vProg():VIEW==='set'?vSet():vToday();
  const f=$('ask');if(f){f.oninput=()=>f.dataset.t=1;f.onchange=()=>{f.dataset.t=1;const g=f.querySelector('input[name=goal]:checked').value;$('evb').hidden=g!=='event';$('farb').hidden=g!=='dist'};
   $('noplan').onclick=()=>{if(!S.cfg)S.free=true;VIEW=S.cfg?'set':'today';save();render();scrollTo(0,0)};
-  f.onsubmit=e=>{e.preventDefault();const c=readAsk();if(typeof c==='string'){$('aerr').textContent=c;return}const x=c._css,pf=c._p;delete c._css;delete c._p;S.cfg=c;setPrefs(pf);if(x)setCSS(x,'Saisie');VIEW='today';render();scrollTo(0,0);toast('Ton plan est prêt')}}
+  f.onsubmit=e=>{e.preventDefault();const c=readAsk();if(typeof c==='string'){$('aerr').textContent=c;return}const x=c._css,pf=c._p;delete c._css;delete c._p;AS_USE('plan');S.cfg=c;setPrefs(pf);if(x)setCSS(x,'Saisie');VIEW='today';render();scrollTo(0,0);toast('Ton plan est prêt')}}
  if($('phy'))$('phy').onsubmit=e=>{e.preventDefault();const v=parseT($('pc').value);if(!(v>=60&&v<=240)){$('perr').textContent='Écris un temps entre 1:00 et 4:00, par exemple 1:50.';return}if(v!==curCSS())setCSS(v,'Saisie');document.activeElement.blur();render();toast('Allure enregistrée')};
  if($('prefs'))$('prefs').onchange=()=>{setPrefs(pickF($('prefs')));toast('Tes séances sont ajustées')};
  if($('obeep'))$('obeep').onchange=e=>{S.opt={...S.opt,beep:e.target.checked};save()};
@@ -1250,7 +1250,7 @@ function startUI(s){SHOWN=s;const G=gearOf(s.sw),m=S.opt.mode||'touch';
  <div class="opts" style="grid-template-columns:1fr;margin-top:14px">${rad('mode','touch','Je touche l’écran en arrivant','L’appli note chaque temps, lance ta récup et bipe avant de repartir.',m!=='auto')}${rad('mode','auto','Départs automatiques','Tu ne touches rien : l’appli donne le départ à intervalle régulier.',m==='auto')}</div>
  <ul class="tips"><li>Pose ton téléphone au bord du mur, dans une pochette étanche, son au maximum.</li>${G.length?`<li>À prendre : ${esc(G.map(g=>SW_GEAR[g]).join(', '))}.</li>`:''}<li>L’écran reste allumé pendant toute la séance.</li></ul>
  <div class="rw"><button class="b2" value="x">Retour</button><button class="b1" value="ok" style="flex:1">C’est parti</button></div></form>`);
- $('st').onsubmit=e=>{if(!e.submitter||e.submitter.value!=='ok'){if(!s.id||VIEW!=='today')setTimeout(()=>sesUI(s));return}const mode=$('st').querySelector('input[name=mode]:checked').value;S.opt={...S.opt,mode};save();liveStart({s,q:flat(s.sw),mode,i:0,st:'ready',at:Date.now(),until:0,t0:0,act:0,tp:[],adj:{},last:null,msg:''})}}
+ $('st').onsubmit=e=>{if(!e.submitter||e.submitter.value!=='ok'){if(!s.id||VIEW!=='today')setTimeout(()=>sesUI(s));return}const mode=$('st').querySelector('input[name=mode]:checked').value;S.opt={...S.opt,mode};AS_USE('debut');save();liveStart({s,q:flat(s.sw),mode,i:0,st:'ready',at:Date.now(),until:0,t0:0,act:0,tp:[],adj:{},last:null,msg:''})}}
 function liveStart(o){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
  L=o;L.bt=0;$('live').hidden=false;document.body.classList.add('live');document.body.style.overflow='hidden';liveShell();wake();keep();clearInterval(TM);TM=setInterval(tick,200);draw()}
 const idle=()=>Math.min(300,Math.max(0,(Date.now()-L.at)/1000));                 // a long break counts for 5 minutes at most
@@ -1319,7 +1319,7 @@ function summary(R){const bil=poolBil(R),s=R.s,m=distOf(R),min=Math.max(1,Math.r
  const mins=()=>clampN(Math.round(+$('sn').value||0),1,900),paint=()=>{dup=already(day,mins());$('sfD').hidden=!dup;$('sfB').innerHTML='<span style="white-space:nowrap">Enregistrer'+(dup?'':' · +'+xpFor(mins())+' XP')+'</span>'};paint();$('sn').oninput=paint;$('dlg').oncancel=e=>e.preventDefault();
  $('sf').onsubmit=e=>{$('dlg').oncancel=null;if(e.submitter&&e.submitter.value!=='ok'){forget();setTimeout(render);return toast('Séance non gardée')}
   const n=mins(),r={id:rid(R.t0),date:day,t:s.t,k:s.kind,min:n,m:clampN(Math.round(+$('sm').value||m),0,40000),xp:dup?0:xpFor(n),rpe:rpeV($('sf')),src:'bord',pool:phys().pool};if(pace)r.pace=pace;if(sp.length)r.sp=sp;if(bil)r.b=bil;if(planned&&$('sfP').checked)r.ses=s.id;
-  if(c&&$('sfC').checked)setCSS(c.v,c.test?'Test':'Séance');forget();addSwim(r)}}
+  if(c&&$('sfC').checked)setCSS(c.v,c.test?'Test':'Séance');AS_USE('fin');forget();addSwim(r)}}
 function addSwim(r,quiet){const l0=lvOf(totXP());S.swims.push(r);S.swims.sort((a,b)=>a.id.localeCompare(b.id));if(r.ses){if(!multiOn())S.done[r.ses]={st:'ok',min:r.min,rpe:r.rpe,at:Date.now()};if(S.skip)delete S.skip[r.ses]}save();if(quiet)return;render();const l1=lvOf(totXP());toast(l1>l0?'Niveau AS '+l1+' ! +'+r.xp+' XP':r.xp?'+'+r.xp+' XP · nage enregistrée':'Nage enregistrée')}
 
 /* ---------- swims noted by hand ---------- */
@@ -1329,7 +1329,7 @@ function manualUI(s){const free=!s,race=s&&s.kind==='race',day=s&&s.date&&s.date
  ${s.kind==='test'?'<div class="fl" style="margin-top:12px"><label class="f">Temps du 400 m<input id="m4" inputmode="numeric" placeholder="7:30"></label><label class="f">Temps du 200 m<input id="m2" inputmode="numeric" placeholder="3:30"></label></div><p class="note">L’appli en déduit ton allure au seuil.</p>':`<label class="f" style="margin-top:12px">Cardio moyen<input id="mh" type="number" inputmode="numeric" min="60" max="220" placeholder="Facultatif"></label>`}${rpeF}<div class="err" id="merr" role="alert"></div><div class="rw" style="margin-top:0"><button class="b2" value="x" formnovalidate>Annuler</button><button class="b1" value="ok" style="flex:1">Valider</button></div></form>`);
  $('mf').onsubmit=e=>{if(e.submitter&&e.submitter.value!=='ok')return;const a=$('m4')?parseT($('m4').value):0,b=$('m2')?parseT($('m2').value):0,c=a||b?cssOf(a,b):0;if((a||b)&&!c){e.preventDefault();$('merr').textContent='Vérifie tes deux temps : le 400 m doit prendre plus du double du 200 m (format 7:30).';return}
   const min=clampN(Math.round(+$('mn').value||0),3,900),d=$('md')?$('md').value||day:day,dup=!race&&already(d,min),now=new Date(),h=$('mh')&&+$('mh').value;
-  const r={id:'swim-'+d.replace(/-/g,'')+'-'+pad2(now.getHours())+pad2(now.getMinutes())+pad2(now.getSeconds()),date:d,t:s.t,k:s.kind,min,m:clampN(Math.round(+$('mm').value||0),0,40000),xp:dup?0:race?1000:xpFor(min),rpe:rpeV($('mf')),src:'manuel'};if(h)r.hr=h;if(s.id)r.ses=s.id;if(c){r.sp=[[400,a],[200,b]];setCSS(c,'Test')}addSwim(r);if(dup)toast('Nage notée : son XP était déjà comptée')}}
+  const r={id:'swim-'+d.replace(/-/g,'')+'-'+pad2(now.getHours())+pad2(now.getMinutes())+pad2(now.getSeconds()),date:d,t:s.t,k:s.kind,min,m:clampN(Math.round(+$('mm').value||0),0,40000),xp:dup?0:race?1000:xpFor(min),rpe:rpeV($('mf')),src:'manuel'};if(h)r.hr=h;if(s.id)r.ses=s.id;if(c){r.sp=[[400,a],[200,b]];setCSS(c,'Test')}AS_USE('note');addSwim(r);if(dup)toast('Nage notée : son XP était déjà comptée')}}
 
 /* ---------- one swim ---------- */
 /* every length: time per length, faster is higher */
@@ -1339,7 +1339,7 @@ function lenChart(r){const T=r.len;if(!T||T.length<4)return'';const W=340,h=120,
 const spRows=sp=>{const o=[];sp.forEach(([d,t,k])=>{const l=o[o.length-1];if(l&&l.d===d&&l.k===k)l.t.push(t);else o.push({d,k,t:[t]})});return o.map(x=>`<li><b>${x.t.length>1?x.t.length+' × ':''}${mtr(x.d)}${x.k?' · éducatif, matériel ou autre nage':''}</b><span>${x.t.map(fmtT).join(' · ')}</span></li>`).join('')};
 function swimUI(id){const r=S.swims.find(x=>x.id===id);if(!r)return toast('Nage enregistrée sur un autre appareil : elle arrive à la prochaine synchronisation');SHOWN=null;
  const box=[r.m&&[mtr(r.m),'distance'],[fmtMin(r.min),'durée'],r.pace&&[fmtT(r.pace),'par 100 m'],r.hr&&[r.hr,'cardio moyen'],r.hrm&&[r.hrm,'cardio max'],r.sw&&[r.sw,'SWOLF'],r.st&&[String(r.st).replace('.',','),'coups par longueur']].filter(Boolean);
- dlg(`<h3 style="font-size:20px">${esc(r.t)}</h3><p class="why" style="margin-top:4px">${esc(cap(fmtDay(r.date)))} · ${{bord:'au bord du bassin',import:'import de ta montre',manuel:'saisie à la main'}[r.src]||''}${r.fid&&r.src!=='import'?', complétée par ta montre':''}${r.xp?' · +'+r.xp+' XP':''}</p><div class="stats">${box.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>${r.sw?'<p class="note">SWOLF : secondes + coups de bras pour une longueur. Plus il est bas, mieux tu glisses.</p>':''}${lenChart(r)}${bilV(r,r.b,(b,a)=>{r.b=b;const x=b.x;[['hr','hr'],['hrm','hrm'],['pace','pace'],['sw','sw'],['st','spl']].forEach(([k,q])=>{if(x[q])r[k]=x[q]});if(a.dist>0&&!r.m)r.m=Math.round(a.dist);save();swimUI(id);toast('Bilan complété avec ta montre')})}${!(r.b&&r.b.lp)&&r.sp&&r.sp.length?`<details><summary>Tes temps, série par série</summary><ul class="steps">${spRows(r.sp)}</ul></details>`:''}<div class="rw"><button class="b2" id="rD">Supprimer</button><button class="b1" id="rX" style="flex:1">Fermer</button></div>`);
+ dlg(`<h3 style="font-size:20px">${esc(r.t)}</h3><p class="why" style="margin-top:4px">${esc(cap(fmtDay(r.date)))} · ${{bord:'au bord du bassin',import:'import de ta montre',manuel:'saisie à la main'}[r.src]||''}${r.fid&&r.src!=='import'?', complétée par ta montre':''}${r.xp?' · +'+r.xp+' XP':''}</p><div class="stats">${box.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>${r.sw?'<p class="note">SWOLF : secondes + coups de bras pour une longueur. Plus il est bas, mieux tu glisses.</p>':''}${lenChart(r)}${bilV(r,r.b,(b,a)=>{r.b=b;const x=b.x;[['hr','hr'],['hrm','hrm'],['pace','pace'],['sw','sw'],['st','spl']].forEach(([k,q])=>{if(x[q])r[k]=x[q]});if(a.dist>0&&!r.m)r.m=Math.round(a.dist);save();swimUI(id);AS_USE('import');toast('Bilan complété avec ta montre')})}${!(r.b&&r.b.lp)&&r.sp&&r.sp.length?`<details><summary>Tes temps, série par série</summary><ul class="steps">${spRows(r.sp)}</ul></details>`:''}<div class="rw"><button class="b2" id="rD">Supprimer</button><button class="b1" id="rX" style="flex:1">Fermer</button></div>`);
  $('rX').onclick=shut;$('rD').onclick=()=>{dlg(`<h3 style="font-size:20px">Supprimer cette nage ?</h3><p class="why">${esc(r.t)}, ${esc(shortDay(r.date))}. Son XP est retirée et la séance de ton plan redevient à faire. C’est définitif.</p><div class="rw"><button class="b2" id="qN">Garder</button><button class="b1" id="qY" style="flex:1">Supprimer</button></div>`);$('qN').onclick=()=>swimUI(id);$('qY').onclick=()=>{S.swims=S.swims.filter(x=>x.id!==id);S.del[id]=Date.now();if(r.ses&&S.done[r.ses])S.done[r.ses]={st:'none',at:Date.now()};save();shut();render();toast('Nage supprimée')}}}
 
 /* ---------- import from the watch ---------- */
@@ -1360,7 +1360,7 @@ async function impFiles(files){files=[...files].filter(f=>fileKind(f.name));if(!
   items.forEach((x,i)=>{if(!$('xi'+i).checked)return;n++;const a=x.a,ex={};EXTRA.forEach(k=>{if(a[k])ex[k]=a[k]});if(a.sp&&a.sp.length)ex.sp=a.sp;if(a.ow)ex.ow=1;
    if(x.into){const r=S.swims.find(q=>q.id===x.into);if(!r)return;EXTRA.forEach(k=>{if(k==='b'){if(ex.b)r.b=ASBIL.join(r.b,ex.b)}else if(ex[k]&&(!r[k]||k==='pace'))r[k]=ex[k]});if(!r.sp&&ex.sp)r.sp=ex.sp;r.fid=x.fid;if(!r.m)r.m=x.m;return}
    let id=x.fid;while(S.del[id]||S.swims.some(r=>r.id===id))id+='-r';const r={id,fid:x.fid,date:x.day,t:x.ses?x.ses.t:a.ow?'Eau libre':'Natation',k:x.ses?x.ses.kind:'libre',min:x.min,m:x.m,xp:x.xp,rpe:2,src:'import',...ex};if(x.ses){r.ses=x.ses.id;if(x.ses.kind==='test'&&r.sp){const t=d=>(r.sp.find(q=>q[0]===d&&!q[2])||[])[1]||0;css=cssOf(t(400),t(200))||css}}xp+=x.xp;addSwim(r,true)});
-  if(css)setCSS(css,'Test');save();setTimeout(()=>{render();const l1=lvOf(totXP());if(n)toast((l1>l0?'Niveau AS '+l1+' ! ':'')+(css?'Ton allure au seuil : '+fmtT(css)+'. ':'')+n+' nage'+(n>1?'s':'')+(xp?' : +'+xp+' XP':' mise'+(n>1?'s':'')+' à jour'))})}}
+  AS_USE('import');if(css)setCSS(css,'Test');save();setTimeout(()=>{render();const l1=lvOf(totXP());if(n)toast((l1>l0?'Niveau AS '+l1+' ! ':'')+(css?'Ton allure au seuil : '+fmtT(css)+'. ':'')+n+' nage'+(n>1?'s':'')+(xp?' : +'+xp+' XP':' mise'+(n>1?'s':'')+' à jour'))})}}
 const helpUI=()=>{dlg(`<h3 style="font-size:20px">Récupérer ta nage</h3><ul class="tips"><li><b>Garmin Connect</b> (site connect.garmin.com, pas l’appli mobile) : ouvre l’activité, touche l’engrenage en haut à droite, puis <b>Exporter l’original</b>. Tu obtiens un .zip : importe-le tel quel.</li><li><b>Strava</b> (site web) : ouvre l’activité, menu <b>…</b>, puis <b>Exporter l’original</b>.</li><li>Formats lus : .fit (le plus complet), .tcx, .gpx et .zip.</li></ul><p class="note">Une nage déjà notée ici est complétée, jamais comptée deux fois. Certaines ceintures, comme la HRM-Pro Plus, gardent ton cardio en mémoire pendant la nage et l’envoient à ta montre à la sortie de l’eau : il est alors dans le fichier.</p><div class="rw"><button class="b2" id="hX">Fermer</button><button class="b1" data-imp="1" style="flex:1">Choisir un fichier</button></div>`);$('hX').onclick=shut};
 
 /* ---------- watch and poolside sheet ---------- */
@@ -1378,7 +1378,7 @@ const pickS=id=>{const s=id&&findS(id);if(s&&!$('dlg').open)SHOWN=null;return s|
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.lk)return liveKey(d.lk);if(d.v)return go(d.v);if(d.ask)return go('ask');if(d.tab){TAB=d.tab;return render()}if(d.dr)return drUI(d.dr);if(d.imp)return $('impF').click();if(d.help)return helpUI();
  if(d.wk!==undefined){const p=$('wk'+d.wk),o=p.hidden;p.hidden=!o;t.setAttribute('aria-expanded',String(o));return}
- if(d.open)return sesUI(findS(d.open));if(d.lib)return sesUI(libS(d.lib));if(d.swim)return swimUI(d.swim);
+ if(d.open)return sesUI(findS(d.open));if(d.lib)return sesUI(libS(d.lib));if(d.swim){AS_USE('bilan');return swimUI(d.swim)};
  if(d.rec){const r=REC;REC=null;const nw=Date.now();if(r.st!=='swim'||nw-r.seen>6e5){r.st='ready';r.at=nw;r.until=0;r.msg='Séance reprise là où tu t’étais arrêté.'}return liveStart(r)}
  if(d.go!==undefined)return startUI(pickS(d.go));if(d.man!==undefined)return manualUI(d.man==='free'?null:pickS(d.man));if(d.fit!==undefined)return watchUI(pickS(d.fit));if(d.sheet!==undefined)return sheetUI(pickS(d.sheet));
  if(d.skip||d.unskip){const id=d.skip||d.unskip,v={st:d.skip?'skip':'none',at:Date.now()};if(multiOn()){S.skip={...(S.skip||{}),[id]:v};MULTI.done={...(MULTI.done||{}),[id]:v};ls(mkey(),MULTI)}else S.done[id]=v;save();shut();render();if(d.skip)toast('Noté. Pas de rattrapage : on reprend le fil.')}});
@@ -1466,6 +1466,32 @@ window.AS_AVIS={app:'swim',name:'AS Swim',cache:'as-swim-',sb:()=>sb};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-avis]');if(!b)return;e.preventDefault();open()});
 })();
 /*END-AS-AVIS*/</script>
+<script>/*AS-USAGE*/
+window.AS_USAGE={app:'swim',sb:()=>sb};
+/* AS Coaching · usage count, shared by every AS app (same code everywhere: edit as-usage.js, then run patch_usage.py).
+   Usage: window.AS_USAGE={app, sb} before this code, then AS_USE('plan') where something happens. Openings are counted here.
+   Signed in only. Sends the app and the action, never their content. Nothing is written on the device.
+   The database (portal repo, supabase/usages.sql) adds up per day and answers false when the person refused. */
+(function(){
+ const C=window.AS_USAGE,Q=[];let who='',off='',busy=false,hid=0,box=null;
+ const flush=async()=>{if(busy||!Q.length||!box)return;busy=true;
+  try{const r=await box.auth.getSession(),u=r.data&&r.data.session&&r.data.session.user;
+   if(!u||u.id===off)Q.length=0;
+   while(Q.length){const a=Q[0],{data,error,status}=await box.rpc('usage_ajout',{p_app:C.app,p_action:a});
+    if(error&&(navigator.onLine===false||!status))break; /* no network: kept until it is back, or the page is closed */
+    if(error||data===false){off=u.id;Q.length=0}else if(Q[0]===a)Q.shift()}}
+  catch(e){}finally{busy=false}};
+ window.AS_USE=a=>{if(Q.length<40)Q.push(a);flush()};
+ const enter=u=>{if(u===who)return;Q.length=0;who=u;if(u)setTimeout(()=>AS_USE('ouvre'),0)};
+ /* some apps create their client a little later */
+ let n=0;const wait=()=>{box=C.sb&&C.sb()||null;if(!box){if(n++<60)setTimeout(wait,1000);return}
+  box.auth.onAuthStateChange((e,s)=>{enter(s&&s.user?s.user.id:'')})};
+ wait();
+ addEventListener('online',flush);
+ /* an installed app stays open for days: back after half an hour is a new opening */
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>18e5&&who){hid=0;AS_USE('ouvre')}else flush()});
+})();
+/*END-AS-USAGE*/</script>
 <script>window.AS_INSTALL={name:'AS Swim',key:'swim',bottom:84};
 /* AS Coaching · install banner shared by every AS app.
    Shows "Installer" where the browser allows it (Android, Chrome, Edge) and the steps on iPhone/iPad.
